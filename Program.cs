@@ -39,7 +39,7 @@ class Program
         Console.WriteLine("\nTask 8");
         Task8(db, 500);
 
-
+        ClinicAudit.Run(DatabaseConfig.Password);
     }
 
     static void Task1(ClinicContext db, string specialty)
