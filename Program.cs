@@ -15,7 +15,9 @@ class Program
         Console.WriteLine(db.Database.CanConnect());
 
 
-        Task1(db, "терапевт");
+        //Task1(db, "терапевт");
+        //Task2(db, 1996);
+        Task3(db);
     }
 
     static void Task1(ClinicContext db, string specialty)
@@ -41,6 +43,60 @@ class Program
         }
     }
 
+
+    static void Task2(ClinicContext db, int year)
+    {
+        var result = db.Patients
+            .Where(p => p.BirthYear > year)
+            .Select(p => new
+            {
+                p.Id,
+                p.Name,
+                Visits = db.Appointments
+                    .Count(a => a.PatientId == p.Id)
+            })
+            .ToDictionary(p => p.Id, p => new { p.Name, p.Visits });
+
+        foreach (var item in result)
+        {
+            Console.WriteLine($"{item.Value.Name} - {item.Value.Visits}");
+        }
+    }
+
+    static void Task3(ClinicContext db)
+    {
+        var result = db.Doctors
+            .Select(d => new
+            {
+                d.Name,
+                Sum = db.Appointments
+                    .Where(a => a.DoctorId == d.Id)
+                    .Sum(a => a.Cost),
+
+                Avg = db.Appointments
+                    .Where(a => a.DoctorId == d.Id)
+                    .Average(a => a.Cost),
+
+                Min = db.Appointments
+                    .Where(a => a.DoctorId == d.Id)
+                    .Min(a => a.Cost),
+
+                Max = db.Appointments
+                    .Where(a => a.DoctorId == d.Id)
+                    .Max(a => a.Cost)
+            })
+            .ToList();
+
+        foreach (var item in result)
+        {
+            Console.WriteLine(
+                $"{item.Name}: " +
+                $"Sum = {item.Sum:F2}, " +
+                $"Avg = {item.Avg?.ToString("F2") ?? "-"}, " +
+                $"Min = {item.Min?.ToString("F2") ?? "-"}, " +
+                $"Max = {item.Max?.ToString("F2") ?? "-"}");
+        }
+    }
 
 
 
