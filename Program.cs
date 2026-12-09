@@ -19,7 +19,10 @@ class Program
         //Task2(db, 1996);
         //Task3(db);
         //Task4(db);
-        Task5(db);
+        //Task5(db);
+        //Task6(db);
+        //Task7(db);
+        Task8(db, 500);
     }
 
     static void Task1(ClinicContext db, string specialty)
@@ -144,7 +147,73 @@ class Program
         }
     }
 
+    static void Task6(ClinicContext db)
+    {
+        var result = db.Appointments
+            .GroupBy(a => new
+            {
+                a.AppointmentDate.Year,
+                a.AppointmentDate.Month
+            })
+            .Select(g => new
+            {
+                g.Key.Year,
+                g.Key.Month,
+                Count = g.Count(),
+                Total = g.Sum(a => a.Cost)
+            })
+            .OrderByDescending(g => g.Total)
+            .ToList();
 
+        foreach (var item in result)
+        {
+            Console.WriteLine(
+                $"{item.Month:D2}.{item.Year} - " +
+                $"{item.Count} - {item.Total:F2}");
+        }
+    }
 
+    static void Task7(ClinicContext db)
+    {
+        var visits = db.Appointments
+            .Join(db.Doctors,
+                a => a.DoctorId,
+                d => d.Id,
+                (a, d) => new
+                {
+                    a.PatientId,
+                    d.Specialty
+                });
 
+        var result = db.Patients
+            .Where(p =>
+                visits.Any(v => v.PatientId == p.Id
+                    && v.Specialty == "терапевт")
+                &&
+                visits.Any(v => v.PatientId == p.Id
+                    && v.Specialty == "хірург")
+                &&
+                !visits.Any(v => v.PatientId == p.Id
+                    && v.Specialty == "офтальмолог"))
+            .ToList();
+
+        foreach (var item in result)
+        {
+            Console.WriteLine(item.Name);
+        }
+    }
+
+    static void Task8(ClinicContext db, decimal price)
+    {
+        var visits = db.Appointments
+            .Where(a => a.Cost > price)
+            .ToList();
+
+        var total = visits.Sum(a => a.Cost);
+
+        var result = string.Join("; ",
+            visits.Select(a => $"Візит {a.Id}: {a.Cost:F2}"));
+
+        Console.WriteLine($"{result}; Сума: {total:F2}");
+    }
 }
