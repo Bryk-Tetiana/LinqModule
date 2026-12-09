@@ -17,7 +17,9 @@ class Program
 
         //Task1(db, "терапевт");
         //Task2(db, 1996);
-        Task3(db);
+        //Task3(db);
+        //Task4(db);
+        Task5(db);
     }
 
     static void Task1(ClinicContext db, string specialty)
@@ -97,6 +99,51 @@ class Program
                 $"Max = {item.Max?.ToString("F2") ?? "-"}");
         }
     }
+
+    static void Task4(ClinicContext db)
+    {
+        var result = db.Doctors
+            .Select(d => d.Name)
+            .Concat(db.Patients.Select(p => p.Name))
+            .ToList()
+            .OrderBy(name => name.Split(' ')[0])
+            .ThenBy(name => name.Split(' ')[1])
+            .ThenBy(name => name.Split(' ').Length > 2
+                ? name.Split(' ')[2] : "")
+            .ToList();
+
+        foreach (var name in result)
+        {
+            Console.WriteLine(name);
+        }
+    }
+
+
+    static void Task5(ClinicContext db)
+    {
+        var result = db.Patients
+            .Select(p => new
+            {
+                p.Name,
+                FirstVisit = db.Appointments
+                    .Where(a => a.PatientId == p.Id)
+                    .Min(a => (DateTime?)a.AppointmentDate),
+
+                LastVisit = db.Appointments
+                    .Where(a => a.PatientId == p.Id)
+                    .Max(a => (DateTime?)a.AppointmentDate)
+            })
+            .ToList();
+
+        foreach (var item in result)
+        {
+            Console.WriteLine(
+                $"{item.Name} - " +
+                $"{item.FirstVisit?.ToString("dd.MM.yyyy") ?? "-"} - " +
+                $"{item.LastVisit?.ToString("dd.MM.yyyy") ?? "-"}");
+        }
+    }
+
 
 
 
