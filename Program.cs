@@ -15,14 +15,31 @@ class Program
         Console.WriteLine(db.Database.CanConnect());
 
 
-        //Task1(db, "терапевт");
-        //Task2(db, 1996);
-        //Task3(db);
-        //Task4(db);
-        //Task5(db);
-        //Task6(db);
-        //Task7(db);
+        Console.WriteLine("\nTask 1");
+        Task1(db, "терапевт");
+
+        Console.WriteLine("\nTask 2");
+        Task2(db, 1996);
+
+        Console.WriteLine("\nTask 3");
+        Task3(db);
+
+        Console.WriteLine("\nTask 4");
+        Task4(db);
+
+        Console.WriteLine("\nTask 5");
+        Task5(db);
+
+        Console.WriteLine("\nTask 6");
+        Task6(db);
+
+        Console.WriteLine("\nTask 7");
+        Task7(db);
+
+        Console.WriteLine("\nTask 8");
         Task8(db, 500);
+
+
     }
 
     static void Task1(ClinicContext db, string specialty)
